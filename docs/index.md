@@ -13,3 +13,7 @@ The **Bare Metal Development Environment (BMDE)** CLI is a tool designed to mana
 
 Check out the [Installation](getting-started/installation.md) guide to choose how to set up BMDE on your machine,
 and the [development installation](development/installation.md) to work on BMDE itself.
+
+Students of the courses who use Linux: follow the
+[guide to set up bmde and git in Linux](getting-started/linux_students.md) (in Spanish, also available as a
+[PDF](https://github.com/URV-teacher/bmde/releases/download/docs/configuracion-entorno-bmde-git-linux.pdf)).

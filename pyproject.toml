@@ -66,6 +66,12 @@ docs = [
   "mkdocs-typer2",
   "mkdocs-include-markdown-plugin",
 ]
+# scripts/render-pdf.py: the PDF of a page of the docs (WeasyPrint also needs the Pango library of the system)
+pdf = [
+  "markdown",
+  "pymdown-extensions>=10.0",
+  "weasyprint",
+]
 dev = [
   "build",
   { include-group = "test" },

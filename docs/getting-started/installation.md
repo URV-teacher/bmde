@@ -18,6 +18,10 @@ needed), the debugger connected to the emulator automatically, FAT images, contr
 
 The [prerequisites](prerequisites.md) explain how to install Python, Docker and the rest of the requirements.
 
+Students of the courses are recommended the [host components](#2-host-components) method, explained step by step in
+the [guide to set up bmde and git in Linux](linux_students.md) (in Spanish), so that the rest of the documentation of
+the courses still applies.
+
 ## 1. The bmde CLI
 
 The recommended method: the `bmde` command in your computer, which runs each component with the backend you choose,

@@ -72,6 +72,8 @@ install-lint: $(VENV_DIR)/.group-lint  ## Install the package and the lint depen
 
 install-docs: $(VENV_DIR)/.group-docs  ## Install the package and the documentation dependencies
 
+install-pdf: $(VENV_DIR)/.group-pdf  ## Install the package and the dependencies of the PDF of the docs
+
 dev: $(VENV_DIR)/.group-dev  ## Install the package, every dependency group and the pre-commit hooks
 	@$(PRE_COMMIT) install
 
@@ -173,6 +175,13 @@ docs-serve: install-docs  ## Serve the documentation site locally with hot reloa
 docs-build: install-docs  ## Build the static documentation site into site/
 	@PATH="$(abspath $(VENV_BIN)):$$PATH" PYTHONPATH=src $(PYTHON) -m mkdocs build
 
+# The guide for students of Linux, also published as a PDF (see .github/workflows/docs.yml)
+DOCS_PDF_PAGE ?= docs/getting-started/linux_students.md
+DOCS_PDF      ?= site-pdf/configuracion-entorno-bmde-git-linux.pdf
+docs-pdf: install-pdf  ## Render the guide for students of Linux into a PDF (DOCS_PDF)
+	@mkdir -p "$(dir $(DOCS_PDF))"
+	@$(PYTHON) scripts/render-pdf.py "$(DOCS_PDF_PAGE)" "$(DOCS_PDF)"
+
 docs-deploy: install-docs  ## Deploy the documentation site to GitHub Pages
 	@PATH="$(abspath $(VENV_BIN)):$$PATH" PYTHONPATH=src $(PYTHON) -m mkdocs gh-deploy --force
 
@@ -180,12 +189,13 @@ docs-deploy: install-docs  ## Deploy the documentation site to GitHub Pages
 
 clean:  ## Remove build/test artifacts
 	@rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage coverage.xml htmlcov dist build *.egg-info src/*.egg-info \
-		site "$(VENV_DIR)"
+		site site-pdf "$(VENV_DIR)"
 
 # ---- meta -------------------------------------------------------------------
 
 
-.PHONY: venv install install-test install-lint install-docs dev run clean help dist readme docs-serve docs-build docs-deploy \
+.PHONY: venv install install-test install-lint install-docs install-pdf dev run clean help dist readme docs-serve docs-build \
+        docs-deploy docs-pdf \
         fmt fmt-example-config fmt-ai-ignore fmt-download-lib lint lint-pre-commit lint-mypy lint-example-config \
         lint-ai-ignore lint-download-lib test
 
