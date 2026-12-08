@@ -1,0 +1,67 @@
+name: docs-pdf
+# Renders the guide for students of Linux (docs/getting-started/linux_students.md) into a PDF. On every push to master
+# it is published in the release "docs", whose tag is moved to that commit, so its download URL never changes:
+# https://github.com/URV-teacher/bmde/releases/download/docs/configuracion-entorno-bmde-git-linux.pdf
+# On pull requests it is only built, to find a broken PDF before merging.
+
+on:
+  push:
+    branches:
+      - 'master'
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-pdf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    runs-on: ubuntu-26.04
+    permissions:
+      # To move the tag and update the release "docs"
+      contents: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      # WeasyPrint draws the text with Pango, and the PDF uses the DejaVu fonts
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          make install-pdf
+
+      - name: Build the PDF
+        run: make docs-pdf
+
+      - name: Upload the PDF as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: configuracion-entorno-bmde-git-linux
+          path: site-pdf/configuracion-entorno-bmde-git-linux.pdf
+
+      # Not the latest release: that one is the last version of bmde
+      - name: Publish the PDF in the release "docs"
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag -f docs
+          git push -f origin refs/tags/docs
+          notes="PDF de la guía para estudiantes de Linux, generado a partir de docs/getting-started/linux_students.md en el commit ${GITHUB_SHA}. Se actualiza con cada commit de master."
+          if gh release view docs > /dev/null 2>&1; then
+            gh release edit docs --notes "${notes}"
+          else
+            gh release create docs --title "Configuración del entorno de desarrollo bmde + git para sistemas Linux" \
+              --notes "${notes}" --latest=false
+          fi
+          gh release upload docs site-pdf/configuracion-entorno-bmde-git-linux.pdf --clobber
